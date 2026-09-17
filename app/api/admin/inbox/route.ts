@@ -10,7 +10,9 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("contact_message")
-    .select("id, name, email, phone, art_id, course_id, message, created_at")
+    .select(
+      "id, name, email, phone, art_id, course_id, message, created_at, read_at"
+    )
     .order("created_at", { ascending: false })
 
   if (error) {
@@ -99,14 +101,55 @@ export async function GET() {
       art_id: entry.art_id,
       message: entry.message,
       created_at: entry.created_at,
+      read_at: entry.read_at,
       art_name:
         typeof entry.art_id === "string" || typeof entry.art_id === "number"
           ? (artNameById.get(String(entry.art_id)) ?? null)
           : null,
       course_name:
-        courseId !== null ? (courseNameById.get(String(courseId)) ?? null) : null,
+        courseId !== null
+          ? (courseNameById.get(String(courseId)) ?? null)
+          : null,
     }
   })
 
   return NextResponse.json({ messages })
+}
+
+export async function PATCH(request: Request) {
+  const supabase = await createClient()
+  const auth = await requireAdmin(supabase)
+  if (!auth.ok) return auth.response
+
+  const body = (await request.json()) as { id?: string; read?: boolean }
+  if (!body.id || typeof body.read !== "boolean") {
+    return NextResponse.json({ error: "Ogiltig lässtatus" }, { status: 400 })
+  }
+
+  const { error } = await supabase
+    .from("contact_message")
+    .update({ read_at: body.read ? new Date().toISOString() : null })
+    .eq("id", body.id)
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  return NextResponse.json({ ok: true })
+}
+
+export async function DELETE(request: Request) {
+  const supabase = await createClient()
+  const auth = await requireAdmin(supabase)
+  if (!auth.ok) return auth.response
+
+  const body = (await request.json()) as { id?: string }
+  if (!body.id) {
+    return NextResponse.json({ error: "Meddelande saknas" }, { status: 400 })
+  }
+
+  const { error } = await supabase
+    .from("contact_message")
+    .delete()
+    .eq("id", body.id)
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 })
+  return NextResponse.json({ ok: true })
 }

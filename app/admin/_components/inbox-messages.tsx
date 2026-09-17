@@ -3,16 +3,15 @@
 import { useEffect, useMemo, useState } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { MessageFiltersBar, type MessageFilters } from "./message-filters"
-import {
-  InboxMessageCard,
-  type InboxMessage,
-} from "./inbox-message-card"
+import { InboxMessageCard, type InboxMessage } from "./inbox-message-card"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
-type MessageCategory = "köpförfrågan" | "kursanmälan" | "frågor"
+type MessageCategory = "alla" | "köpförfrågan" | "kursanmälan" | "frågor"
+type MessageStatus = "alla" | "olästa" | "lästa"
 
 const MESSAGE_CATEGORIES: { id: MessageCategory; label: string }[] = [
+  { id: "alla", label: "Alla" },
   { id: "köpförfrågan", label: "Köpförfrågan" },
   { id: "kursanmälan", label: "Kursanmälan" },
   { id: "frågor", label: "Frågor" },
@@ -29,7 +28,8 @@ export function InboxMessages() {
   const [error, setError] = useState<string | null>(null)
   const [messages, setMessages] = useState<InboxMessage[]>([])
   const [searchQuery, setSearchQuery] = useState("")
-  const [category, setCategory] = useState<MessageCategory>("köpförfrågan")
+  const [category, setCategory] = useState<MessageCategory>("alla")
+  const [status, setStatus] = useState<MessageStatus>("alla")
   const [filters, setFilters] = useState<MessageFilters>({
     sortBy: "newest",
   })
@@ -96,6 +96,7 @@ export function InboxMessages() {
 
   const categoryCounts = useMemo(() => {
     const counts: Record<MessageCategory, number> = {
+      alla: 0,
       köpförfrågan: 0,
       kursanmälan: 0,
       frågor: 0,
@@ -103,13 +104,19 @@ export function InboxMessages() {
 
     for (const message of searchFilteredMessages) {
       counts[getMessageCategory(message)] += 1
+      counts.alla += 1
     }
 
     return counts
   }, [searchFilteredMessages])
 
   const displayedMessages = searchFilteredMessages
-    .filter((message) => getMessageCategory(message) === category)
+    .filter(
+      (message) =>
+        (category === "alla" || getMessageCategory(message) === category) &&
+        (status === "alla" ||
+          (status === "olästa" ? !message.read_at : Boolean(message.read_at)))
+    )
 
     .sort((a, b) => {
       if (filters.sortBy === "name") {
@@ -122,6 +129,37 @@ export function InboxMessages() {
       }
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     })
+
+  const updateMessageReadState = async (id: string, read: boolean) => {
+    setMessages((current) =>
+      current.map((message) =>
+        message.id === id
+          ? { ...message, read_at: read ? new Date().toISOString() : null }
+          : message
+      )
+    )
+
+    const response = await fetch("/api/admin/inbox", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, read }),
+    })
+    if (!response.ok) {
+      setError("Lässtatusen kunde inte sparas.")
+    }
+  }
+
+  const deleteMessage = async (id: string) => {
+    const response = await fetch("/api/admin/inbox", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    })
+    if (!response.ok) {
+      throw new Error("Meddelandet kunde inte tas bort.")
+    }
+    setMessages((current) => current.filter((message) => message.id !== id))
+  }
 
   return (
     <section className="flex h-screen max-h-screen min-h-0 flex-col gap-4 overflow-hidden p-4">
@@ -139,6 +177,28 @@ export function InboxMessages() {
             aria-label="Sök meddelanden"
           />
           <MessageFiltersBar onChange={setFilters} />
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {(
+            [
+              ["alla", "Alla"],
+              ["olästa", "Olästa"],
+              ["lästa", "Lästa"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setStatus(value)}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                status === value
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "bg-background hover:bg-muted"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
         <Tabs
           value={category}
@@ -189,7 +249,12 @@ export function InboxMessages() {
         <ScrollArea className="h-full pr-3">
           <div className="space-y-4 pb-4">
             {displayedMessages.map((message) => (
-              <InboxMessageCard key={message.id} message={message} />
+              <InboxMessageCard
+                key={message.id}
+                message={message}
+                onReadChange={updateMessageReadState}
+                onDelete={deleteMessage}
+              />
             ))}
           </div>
         </ScrollArea>
