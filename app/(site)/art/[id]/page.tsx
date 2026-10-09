@@ -14,16 +14,15 @@ export default async function ArtIdPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id } = await params
-
   return (
     <Suspense fallback={<ArtDetailFallback />}>
-      <ArtDetail id={Number(id)} />
+      <ArtDetail params={params} />
     </Suspense>
   )
 }
 
-async function ArtDetail({ id }: { id: number }) {
+async function ArtDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const supabase = await createClient()
 
   const { data: artwork } = await supabase

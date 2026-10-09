@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import ArtworkCard from "@/components/artwork-card"
 import { ArrowLeftIcon } from "lucide-react"
+import { Suspense } from "react"
 
 interface Artwork {
   id: number
@@ -13,6 +14,18 @@ interface Artwork {
 }
 
 export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  return (
+    <Suspense fallback={<CollectionDetailFallback />}>
+      <CollectionDetail params={params} />
+    </Suspense>
+  )
+}
+
+async function CollectionDetail({
   params,
 }: {
   params: Promise<{ id: string }>
@@ -88,6 +101,14 @@ export default async function Page({
           </div>
         )}
       </section>
+    </div>
+  )
+}
+
+function CollectionDetailFallback() {
+  return (
+    <div className="site-page text-sm text-muted-foreground">
+      Laddar kollektion...
     </div>
   )
 }

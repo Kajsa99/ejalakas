@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon, CalendarIcon, MapPinIcon } from "lucide-react"
+import { Suspense } from "react"
 
 interface Exhibition {
   id: number
@@ -28,6 +29,18 @@ const formatExhibitionDate = (dateString: string) => {
 }
 
 export default async function ExhibitionIdPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  return (
+    <Suspense fallback={<ExhibitionDetailFallback />}>
+      <ExhibitionDetail params={params} />
+    </Suspense>
+  )
+}
+
+async function ExhibitionDetail({
   params,
 }: {
   params: Promise<{ id: string }>
@@ -88,6 +101,14 @@ export default async function ExhibitionIdPage({
           </p>
         </div>
       </article>
+    </div>
+  )
+}
+
+function ExhibitionDetailFallback() {
+  return (
+    <div className="site-page text-sm text-muted-foreground">
+      Laddar utställning...
     </div>
   )
 }

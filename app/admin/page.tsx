@@ -3,8 +3,17 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { isAdminUser } from "@/lib/admin-auth"
 import { AdminMenu } from "./_components/admin-menu"
+import { Suspense } from "react"
 
 export default async function AdminPage() {
+  return (
+    <Suspense fallback={<AdminFallback />}>
+      <AdminContent />
+    </Suspense>
+  )
+}
+
+async function AdminContent() {
   const supabase = await createClient()
   const {
     data: { user },
@@ -28,4 +37,8 @@ export default async function AdminPage() {
       <AdminMenu />
     </div>
   )
+}
+
+function AdminFallback() {
+  return <div className="min-h-screen w-full bg-white" />
 }
