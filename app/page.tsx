@@ -1,10 +1,10 @@
-import Image from "next/image"
+// import Image from "next/image"
 import { IM_Fell_English } from "next/font/google"
 import { cn } from "@/lib/utils"
 import ArtCard from "@/components/art-card"
 import ExhibitionCard from "@/components/exhibition-card"
 import CollectionCard from "@/components/collection-card"
-import { STORAGE_BUCKET, STORAGE_IMAGE_PATHS } from "@/lib/storage-image-paths"
+// import { STORAGE_BUCKET, STORAGE_IMAGE_PATHS } from "@/lib/storage-image-paths"
 import Newsletter from "@/components/newletter"
 
 const imFellEnglish = IM_Fell_English({
@@ -16,12 +16,13 @@ const imFellEnglish = IM_Fell_English({
 })
 
 export default async function HomePage() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""
-  const profileImageUrl = `${supabaseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/${STORAGE_IMAGE_PATHS.profile}`
+  // const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""
+  // const profileImageUrl = `${supabaseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/${STORAGE_IMAGE_PATHS.profile}`
 
   return (
     <div className="animate-page-in flex min-h-screen w-full max-w-full min-w-0 flex-col items-center gap-4 overflow-x-hidden px-4 pt-20 sm:px-8">
       <div className="mt-8 flex w-full max-w-6xl min-w-0 flex-col items-center gap-5 px-1 text-sm sm:px-0">
+        {/* Profile Image
         <Image
           src={profileImageUrl}
           alt="E. Jalakas"
@@ -31,9 +32,11 @@ export default async function HomePage() {
           priority
           unoptimized
         />
+        */}
+
         <h1
           className={cn(
-            "page-heading mx-auto max-w-full text-center font-bold text-primary sm:text-6xl md:mx-0 md:-ml-48 md:text-left",
+            "page-heading mx-auto max-w-full text-center font-bold text-primary sm:text-8xl md:mx-0 md:-ml-48 md:text-left",
             imFellEnglish.className
           )}
         >
