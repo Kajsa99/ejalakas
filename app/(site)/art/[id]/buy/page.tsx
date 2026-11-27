@@ -1,4 +1,4 @@
-import BuyArtForm from "./buy-art-form"
+// import BuyArtForm from "./buy-art-form"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { notFound } from "next/navigation"
@@ -32,53 +32,39 @@ async function BuyArtContent({ params }: { params: Promise<{ id: string }> }) {
   }
 
   return (
-    <div className="my-10 min-h-screen p-6">
-      <div className="mx-auto flex w-full max-w-2xl flex-col">
+    <div className="site-page">
+      <div className="w-full max-w-3xl">
         <Link
           href="/art"
-          className="text-md mb-6 flex w-fit flex-row items-center gap-2 text-foreground/80 hover:underline"
+          className="eyebrow inline-flex w-fit items-center gap-2 text-foreground hover:underline"
         >
           <ArrowLeftIcon className="size-4" />
           Tillbaka
         </Link>
-        <div className="flex w-full flex-col items-center gap-6 p-6 dark:bg-zinc-900">
-          <div className="mx-6 text-center">
-            <h2 className="my-4 text-2xl font-bold">
-              Köp tavla: {artwork.name}
-            </h2>
-            <div className="space-y-4 pb-4 text-center">
-              <h2 className="text-md my-4 font-bold">Köpvillkor</h2>
-              <ol className="list-inside space-y-4 text-left text-sm leading-loose">
-                <li>
-                  För att köpa en tavla skickar du först en förfrågan via
-                  formuläret eller kontaktar mig via mejl.
-                </li>
-                <li>
-                  Jag återkommer med betalningsinformation och
-                  leveransalternativ.
-                </li>
-                <li>Betalningar sker via Swish eller banköverföring.</li>
-              </ol>
-            </div>
-            <div className="flex w-full flex-col gap-2 py-4">
-              <p className="text-md">Kontakta mig på</p>
-              <Link
-                href="mailto:jalakasart@gmail.com"
-                className="text-primary hover:underline"
-              >
-                jalakasart@gmail.com
-              </Link>
-              <p className="text-sm">
-                Eller fyll i formuläret nedan och jag återkommer så snart som
-                möjligt.
-              </p>
-            </div>
-          </div>
-          <div className="w-full">
-            <BuyArtForm artworkId={Number(id)} />
-          </div>
-        </div>
+        <p className="eyebrow mt-10 text-foreground">E. Jalakas / Konst</p>
+        <h1 className="page-heading mt-3">Köp tavla: {artwork.name}</h1>
       </div>
+
+      <section className="mt-10 w-full max-w-3xl border-y border-foreground/20 py-8">
+        <h2 className="font-heading text-3xl">Så går köpet till</h2>
+        <ol className="mt-5 list-inside list-decimal space-y-3 font-serif text-base leading-relaxed text-foreground/75">
+          <li>Mejla mig tavlans namn för att köpa den.</li>
+          <li>Jag skickar information om betalning och leverans.</li>
+          <li>Du kan betala med Swish eller banköverföring.</li>
+        </ol>
+      </section>
+
+      <section className="w-full max-w-3xl py-8">
+        <p className="eyebrow text-foreground">Kontakt</p>
+        <h2 className="mt-3 font-heading text-3xl">Skicka ett mejl till:</h2>
+        <Link
+          href="mailto:jalakasart@gmail.com"
+          className="mt-2 inline-block text-primary hover:underline"
+        >
+          jalakasart@gmail.com
+        </Link>
+      </section>
+      {/* <BuyArtForm artworkId={Number(id)} /> */}
     </div>
   )
 }

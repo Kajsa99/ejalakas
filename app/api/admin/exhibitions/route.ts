@@ -4,6 +4,14 @@ import { requireAdmin } from "@/lib/admin-auth"
 import { removeAdminImage, uploadAdminImage } from "@/lib/admin-image-upload"
 import { createClient } from "@/lib/supabase/server"
 
+const isValidDate = (value: string) => {
+  const parsedDate = new Date(`${value}T00:00:00.000Z`)
+  return (
+    !Number.isNaN(parsedDate.getTime()) &&
+    parsedDate.toISOString().slice(0, 10) === value
+  )
+}
+
 // Get all exhibition items
 export async function GET() {
   const supabase = await createClient()
@@ -12,8 +20,8 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("exhibition")
-    .select("id, name, description, date")
-    .order("date", { ascending: false })
+    .select("id, name, description, start_date, end_date, location")
+    .order("start_date", { ascending: false })
     .order("name", { ascending: true })
 
   if (error) {
@@ -22,11 +30,13 @@ export async function GET() {
 
   const items = (data ?? []).map((item) => ({
     id: String(item.id),
-    label: `${item.name} (${item.date})`,
+    label: `${item.name} (${item.start_date} - ${item.end_date})`,
     values: {
       name: item.name,
       description: item.description,
-      date: item.date,
+      start_date: item.start_date,
+      end_date: item.end_date,
+      location: item.location,
     },
   }))
 
@@ -42,15 +52,20 @@ export async function POST(request: Request) {
   const formData = await request.formData()
   const name = String(formData.get("name") ?? "").trim()
   const description = String(formData.get("description") ?? "").trim()
-  const date = String(formData.get("date") ?? "").trim()
+  const startDate = String(formData.get("start_date") ?? "").trim()
+  const endDate = String(formData.get("end_date") ?? "").trim()
+  const location = String(formData.get("location") ?? "").trim()
   const file = formData.get("image")
 
-  if (!name || !description || !date) {
-    return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+  if (!name || !description || !startDate || !endDate || !location) {
+    return NextResponse.json(
+      { error: "Missing required fields" },
+      { status: 400 }
+    )
   }
 
-  if (Number.isNaN(new Date(date).getTime())) {
-    return NextResponse.json({ error: "Invalid date" }, { status: 400 })
+  if (!isValidDate(startDate) || !isValidDate(endDate) || startDate > endDate) {
+    return NextResponse.json({ error: "Invalid date range" }, { status: 400 })
   }
 
   if (!(file instanceof File)) {
@@ -68,7 +83,10 @@ export async function POST(request: Request) {
       .insert({
         name,
         description,
-        date,
+        date: startDate,
+        start_date: startDate,
+        end_date: endDate,
+        location,
         image: upload.publicUrl,
       })
       .select("id")
@@ -79,7 +97,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 400 })
     }
 
-    return NextResponse.json({ message: "Exhibition created", id: data.id }, { status: 201 })
+    return NextResponse.json(
+      { message: "Exhibition created", id: data.id },
+      { status: 201 }
+    )
   } catch (error) {
     await removeAdminImage(supabase, uploadedFilePath)
     const message = error instanceof Error ? error.message : "Upload failed"
@@ -97,15 +118,20 @@ export async function PUT(request: Request) {
   const id = String(formData.get("id") ?? "").trim()
   const name = String(formData.get("name") ?? "").trim()
   const description = String(formData.get("description") ?? "").trim()
-  const date = String(formData.get("date") ?? "").trim()
+  const startDate = String(formData.get("start_date") ?? "").trim()
+  const endDate = String(formData.get("end_date") ?? "").trim()
+  const location = String(formData.get("location") ?? "").trim()
   const file = formData.get("image")
 
-  if (!id || !name || !description || !date) {
-    return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+  if (!id || !name || !description || !startDate || !endDate || !location) {
+    return NextResponse.json(
+      { error: "Missing required fields" },
+      { status: 400 }
+    )
   }
 
-  if (Number.isNaN(new Date(date).getTime())) {
-    return NextResponse.json({ error: "Invalid date" }, { status: 400 })
+  if (!isValidDate(startDate) || !isValidDate(endDate) || startDate > endDate) {
+    return NextResponse.json({ error: "Invalid date range" }, { status: 400 })
   }
 
   let imageUrl: string | undefined
@@ -122,7 +148,10 @@ export async function PUT(request: Request) {
   const updates: Record<string, unknown> = {
     name,
     description,
-    date,
+    date: startDate,
+    start_date: startDate,
+    end_date: endDate,
+    location,
   }
 
   if (imageUrl) {
@@ -133,7 +162,7 @@ export async function PUT(request: Request) {
     .from("exhibition")
     .update(updates)
     .eq("id", id)
-    .select("id, name, description, date")
+    .select("id, name, description, start_date, end_date, location")
     .single()
 
   if (error) {
@@ -144,11 +173,13 @@ export async function PUT(request: Request) {
     message: "Exhibition updated",
     item: {
       id: String(data.id),
-      label: `${data.name} (${data.date})`,
+      label: `${data.name} (${data.start_date} - ${data.end_date})`,
       values: {
         name: data.name,
         description: data.description,
-        date: data.date,
+        start_date: data.start_date,
+        end_date: data.end_date,
+        location: data.location,
       },
     },
   })

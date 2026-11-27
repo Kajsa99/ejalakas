@@ -21,12 +21,18 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { CalendarIcon } from "lucide-react"
+import {
+  formatExhibitionDateRange,
+  getLocalDateString,
+  hasExhibitionEnded,
+} from "@/lib/exhibition-utils"
 
 export default function ExhibitionsGrid() {
   interface Exhibition {
     id: number
     name: string
-    date: string
+    start_date: string
+    end_date: string
     description: string
     image: string
   }
@@ -38,27 +44,13 @@ export default function ExhibitionsGrid() {
   const [isLoading, setIsLoading] = useState(true)
   const itemsPerPage = 6
 
-  const formatExhibitionDate = (dateString: string) => {
-    const date = new Date(dateString)
-
-    if (Number.isNaN(date.getTime())) {
-      return dateString
-    }
-
-    const year = date.getFullYear()
-    const month = date.toLocaleString("sv-SE", { month: "long" })
-    const day = date.getDate()
-
-    return `${day} ${month} - ${year}`
-  }
-
   useEffect(() => {
     const fetchExhibitions = async () => {
       const supabase = await createClient()
       const { data } = await supabase
         .from("exhibition")
         .select("*")
-        .order("date", { ascending: false })
+        .order("start_date", { ascending: false })
       setExhibitions(data ?? [])
       setIsLoading(false)
     }
@@ -67,32 +59,23 @@ export default function ExhibitionsGrid() {
 
   //   dropdown to select by year
   const availableYears = useMemo(() => {
-    const startOfToday = new Date()
-    startOfToday.setHours(0, 0, 0, 0)
+    const today = getLocalDateString()
 
     const years = exhibitions
       .filter((exhibition) => {
-        const exhibitionDate = new Date(exhibition.date)
-        return (
-          !Number.isNaN(exhibitionDate.getTime()) &&
-          exhibitionDate < startOfToday
-        )
+        return hasExhibitionEnded(exhibition.end_date, today)
       })
-      .map((exhibition) => new Date(exhibition.date).getFullYear())
+      .map((exhibition) => Number(exhibition.end_date.slice(0, 4)))
       .filter((year) => Number.isFinite(year))
 
     return Array.from(new Set(years)).sort((a, b) => b - a)
   }, [exhibitions])
 
   const filteredExhibitions = useMemo(() => {
-    const startOfToday = new Date()
-    startOfToday.setHours(0, 0, 0, 0)
+    const today = getLocalDateString()
 
     const pastAndCurrentExhibitions = exhibitions.filter((exhibition) => {
-      const exhibitionDate = new Date(exhibition.date)
-      return (
-        !Number.isNaN(exhibitionDate.getTime()) && exhibitionDate < startOfToday
-      )
+      return hasExhibitionEnded(exhibition.end_date, today)
     })
 
     if (selectedYear === "all") {
@@ -101,7 +84,7 @@ export default function ExhibitionsGrid() {
 
     const targetYear = Number(selectedYear)
     return pastAndCurrentExhibitions.filter(
-      (exhibition) => new Date(exhibition.date).getFullYear() === targetYear
+      (exhibition) => Number(exhibition.end_date.slice(0, 4)) === targetYear
     )
   }, [exhibitions, selectedYear])
 
@@ -200,7 +183,10 @@ export default function ExhibitionsGrid() {
                   </Link>
                   <p className="flex items-center gap-2 text-sm text-muted-foreground">
                     <CalendarIcon className="size-4" />
-                    {formatExhibitionDate(exhibition.date)}
+                    {formatExhibitionDateRange(
+                      exhibition.start_date,
+                      exhibition.end_date
+                    )}
                   </p>
                   <p className="merriweather-long-text line-clamp-4 text-base leading-relaxed text-muted-foreground">
                     {exhibition.description}

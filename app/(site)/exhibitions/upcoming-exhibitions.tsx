@@ -5,33 +5,19 @@ import { CalendarIcon } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
+import {
+  formatExhibitionDateRange,
+  getLocalDateString,
+  isExhibitionActive,
+} from "@/lib/exhibition-utils"
 
 interface Exhibition {
   id: number
   name: string
-  date: string
+  start_date: string
+  end_date: string
   description: string
   image: string
-}
-
-const getStartOfToday = () => {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return today
-}
-
-const formatExhibitionDate = (dateString: string) => {
-  const date = new Date(dateString)
-
-  if (Number.isNaN(date.getTime())) {
-    return dateString
-  }
-
-  const year = date.getFullYear()
-  const month = date.toLocaleString("sv-SE", { month: "long" })
-  const day = date.getDate()
-
-  return `${day} ${month} - ${year}`
 }
 
 export default function UpcomingExhibitions() {
@@ -44,7 +30,7 @@ export default function UpcomingExhibitions() {
       const { data } = await supabase
         .from("exhibition")
         .select("*")
-        .order("date", { ascending: true })
+        .order("start_date", { ascending: true })
 
       setExhibitions(data ?? [])
       setIsLoading(false)
@@ -54,20 +40,16 @@ export default function UpcomingExhibitions() {
   }, [])
 
   const upcomingExhibitions = useMemo(() => {
-    const startOfToday = getStartOfToday()
+    const today = getLocalDateString()
     return exhibitions.filter((exhibition) => {
-      const exhibitionDate = new Date(exhibition.date)
-      return (
-        !Number.isNaN(exhibitionDate.getTime()) &&
-        exhibitionDate >= startOfToday
-      )
+      return isExhibitionActive(exhibition.end_date, today)
     })
   }, [exhibitions])
 
   if (isLoading) {
     return (
       <div className="w-full max-w-6xl text-sm text-muted-foreground">
-        Laddar kommande utställningar...
+        Laddar aktiva utställningar...
       </div>
     )
   }
@@ -81,7 +63,7 @@ export default function UpcomingExhibitions() {
       <div className="border-b border-foreground/20 pb-4">
         <p className="eyebrow text-foreground">På gång</p>
         <h2 className="mt-3 font-heading text-4xl leading-none md:text-5xl">
-          Kommande utställningar
+          Pågående och kommande utställningar
         </h2>
       </div>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -105,7 +87,10 @@ export default function UpcomingExhibitions() {
               </h3>
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <CalendarIcon className="size-4" />
-                {formatExhibitionDate(exhibition.date)}
+                {formatExhibitionDateRange(
+                  exhibition.start_date,
+                  exhibition.end_date
+                )}
               </p>
               <p className="merriweather-long-text line-clamp-4 text-base leading-relaxed text-muted-foreground">
                 {exhibition.description}

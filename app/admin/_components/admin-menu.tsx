@@ -13,16 +13,17 @@ import { ArtForm, EditArtForm } from "./art-form"
 import { CollectionForm, EditCollectionForm } from "./collection-form"
 import { ExhibitionForm, EditExhibitionForm } from "./exhibition-form"
 import { CourseForm, EditCourseForm } from "./course-form"
-import { InboxIcon, MenuIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react"
+import { MenuIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react"
+// import { InboxIcon } from "lucide-react"
 import { LogoutButton } from "@/components/logout-button"
-import { InboxMessages } from "./inbox-messages"
+// import { InboxMessages } from "./inbox-messages"
 
 type AddOption = "art" | "collection" | "exhibition" | "course"
 type EditOption = "art" | "collection" | "exhibition" | "course"
-type Section = "add" | "edit" | "inbox"
+type Section = "add" | "edit" // | "inbox"
 
 export function AdminMenu() {
-  const [section, setSection] = useState<Section>("inbox")
+  const [section, setSection] = useState<Section>("add")
   const [addOption, setAddOption] = useState<AddOption>("art")
   const [editOption, setEditOption] = useState<EditOption>("art")
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -39,10 +40,12 @@ export function AdminMenu() {
     setMobileOpen(false)
   }
 
+  /*
   const handleInboxSelect = () => {
     setSection("inbox")
     setMobileOpen(false)
   }
+  */
 
   return (
     <div className="flex min-h-screen w-full bg-white">
@@ -71,6 +74,7 @@ export function AdminMenu() {
               <XIcon className="size-6" />
             </button>
 
+            {/*
             <div className="space-y-2 rounded-lg border border-border">
               <button
                 type="button"
@@ -80,6 +84,7 @@ export function AdminMenu() {
                 INBOX
               </button>
             </div>
+            */}
 
             <div className="space-y-2 rounded-lg border border-border p-3">
               <p className="px-1 text-base font-semibold tracking-wide text-foreground uppercase">
@@ -158,12 +163,14 @@ export function AdminMenu() {
 
       <aside className="fixed top-0 left-0 z-20 hidden h-screen w-56 bg-amber-100 p-10 pt-20 text-lg md:block">
         <Menubar className="flex h-full w-full flex-col items-start gap-3 rounded-lg border-none bg-transparent p-0">
+          {/*
           <MenubarMenu>
             <MenubarTrigger onClick={handleInboxSelect} className="text-lg">
               <InboxIcon className="mr-2 size-4" />
               Inbox
             </MenubarTrigger>
           </MenubarMenu>
+          */}
 
           <MenubarMenu>
             <MenubarTrigger className="text-lg">
@@ -259,7 +266,7 @@ export function AdminMenu() {
             </>
           )}
 
-          {section === "inbox" && <InboxMessages />}
+          {/* {section === "inbox" && <InboxMessages />} */}
         </div>
       </div>
     </div>

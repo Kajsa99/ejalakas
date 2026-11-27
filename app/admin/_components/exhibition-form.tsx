@@ -9,7 +9,9 @@ const exhibitionFields = [
     type: "textarea",
     required: true,
   },
-  { name: "date", label: "Datum", type: "date", required: true },
+  { name: "start_date", label: "Startdatum", type: "date", required: true },
+  { name: "end_date", label: "Slutdatum", type: "date", required: true },
+  { name: "location", label: "Plats", type: "text", required: true },
   {
     name: "image",
     label: "Bild",
@@ -24,7 +26,7 @@ export function ExhibitionForm() {
     <ContentForm
       endpoint="/api/admin/exhibitions"
       title="Lägg till utställning"
-      description="Skapa en ny utställning med datum och bild."
+      description="Skapa en ny utställning med datum, plats och bild."
       fields={[...exhibitionFields]}
     />
   )

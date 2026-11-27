@@ -1,13 +1,26 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon } from "lucide-react"
+import { Suspense } from "react"
 
 import { createClient } from "@/lib/supabase/server"
 
 import { isUpcomingCourse } from "../../course-utils"
-import CourseSignUpForm from "./course-sign-up-form"
+// import CourseSignUpForm from "./course-sign-up-form"
 
-export default async function CourseSignUpPage({
+export default function CourseSignUpPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  return (
+    <Suspense fallback={<CourseSignUpFallback />}>
+      <CourseSignUpContent params={params} />
+    </Suspense>
+  )
+}
+
+async function CourseSignUpContent({
   params,
 }: {
   params: Promise<{ id: string }>
@@ -59,9 +72,29 @@ export default async function CourseSignUpPage({
           </div>
         </div>
       </div>
-      <div className="w-full max-w-3xl pt-12 pb-16">
-        <CourseSignUpForm courseId={course.id} />
-      </div>
+      <section className="w-full max-w-3xl border-y border-foreground/20 py-8">
+        <p className="eyebrow text-foreground">Anmälan</p>
+        <h2 className="mt-3 font-heading text-3xl">Anmäl dig via mejl</h2>
+        <p className="mt-3 font-serif text-base leading-relaxed text-foreground/75">
+          Skriv kursens namn, hur många personer du vill anmäla och skicka det
+          till mejladressen nedan. Jag återkommer med betalningsinformation:
+        </p>
+        <Link
+          href="mailto:jalakasart@gmail.com"
+          className="mt-2 inline-block text-primary hover:underline"
+        >
+          jalakasart@gmail.com
+        </Link>
+        {/* <CourseSignUpForm courseId={course.id} /> */}
+      </section>
+    </div>
+  )
+}
+
+function CourseSignUpFallback() {
+  return (
+    <div className="site-page text-sm text-muted-foreground">
+      Laddar kursinformation...
     </div>
   )
 }

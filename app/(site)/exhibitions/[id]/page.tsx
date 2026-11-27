@@ -4,28 +4,16 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon, CalendarIcon, MapPinIcon } from "lucide-react"
 import { Suspense } from "react"
+import { formatExhibitionDateRange } from "@/lib/exhibition-utils"
 
 interface Exhibition {
   id: number
   name: string
-  date: string
+  start_date: string
+  end_date: string
   description: string
   image: string
   location: string
-}
-
-const formatExhibitionDate = (dateString: string) => {
-  const date = new Date(dateString)
-
-  if (Number.isNaN(date.getTime())) {
-    return dateString
-  }
-
-  const year = date.getFullYear()
-  const month = date.toLocaleString("sv-SE", { month: "long" })
-  const day = date.getDate()
-
-  return `${day} ${month} - ${year}`
 }
 
 export default async function ExhibitionIdPage({
@@ -89,7 +77,10 @@ async function ExhibitionDetail({
           <div className="mt-8 space-y-3 border-t border-foreground/15 pt-5 text-sm text-muted-foreground">
             <p className="flex items-center gap-2">
               <CalendarIcon className="size-4" />
-              {formatExhibitionDate(exhibition.date)}
+              {formatExhibitionDateRange(
+                exhibition.start_date,
+                exhibition.end_date
+              )}
             </p>
             <p className="flex items-center gap-2">
               <MapPinIcon className="size-4" />
