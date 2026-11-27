@@ -6,11 +6,10 @@ export default function ContentCardSkeleton({
   labelWidthClass = "w-28",
 }: ContentCardSkeletonProps) {
   return (
-    <article className="mt-6 w-full max-w-md overflow-hidden bg-amber-50 dark:bg-zinc-900">
-      <div className="h-[240px] w-full animate-pulse bg-amber-200/70 dark:bg-zinc-800" />
-      <div className="p-4">
+    <article className="home-card w-full overflow-hidden rounded-lg border border-foreground/10 bg-card shadow-[0_14px_35px_-24px_rgba(20,15,10,0.55)]">
+      <div className="relative aspect-4/5 w-full animate-pulse bg-muted">
         <div
-          className={`h-6 animate-pulse rounded bg-amber-200/70 dark:bg-zinc-800 ${labelWidthClass}`}
+          className={`absolute bottom-6 left-6 h-8 animate-pulse bg-foreground/15 ${labelWidthClass}`}
         />
       </div>
     </article>

@@ -8,7 +8,7 @@ import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import Header from "@/components/header"
 import { Suspense } from "react"
-import loggaLiten from "./logga_liten.png"
+import loggaLiten from "./EJ.png"
 import Loading from "./loading"
 
 const merriweather = Merriweather({
