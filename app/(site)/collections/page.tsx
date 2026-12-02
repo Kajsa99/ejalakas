@@ -1,6 +1,6 @@
 import CollectionGrid from "@/app/(site)/collections/collection-grid"
 import Link from "next/link"
-import Newsletter from "@/components/newletter"
+// import Newsletter from "@/components/newletter"
 
 export default function Page() {
   return (
@@ -26,7 +26,7 @@ export default function Page() {
       <div className="w-full pt-12">
         <CollectionGrid />
       </div>
-      <Newsletter />
+      {/* <Newsletter /> */}
     </div>
   )
 }

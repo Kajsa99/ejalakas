@@ -78,7 +78,7 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <Navbar />
           </Suspense>
-          <main>
+          <main className="mt-20">
             <Suspense fallback={null}>
               <Footer />
             </Suspense>

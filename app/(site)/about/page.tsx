@@ -34,14 +34,12 @@ export default function Page() {
                 Jag, E. Jalakas
               </h2>
               <p className="px-1 py-2 text-sm leading-loose text-foreground/75 sm:p-4">
-                Mitt namn är Elisabet Jalakas Palmén och jag är uppvuxen och
-                bosatt i Lindome, Västra Götaland. Skapandet alltid varit en
-                stor del av mitt liv. När jag växte upp så var det ett delat
-                familjeintresse såsom måla, fotografera, sy, virka, sticka och
-                uppmuntrat till det kreativa skapandet så långt jag kan minnas.
-                Jag själv är därför väldigt bred i min kompetens och har
-                färdigheter inom många olika områden inom det kreativa
-                skapandet.
+                Skapandet alltid varit en stor del av mitt liv. När jag växte
+                upp så var det ett delat familjeintresse såsom måla,
+                fotografera, sy, virka, sticka och uppmuntrat till det kreativa
+                skapandet så långt jag kan minnas. Jag själv är därför väldigt
+                bred i min kompetens och har färdigheter inom många olika
+                områden inom det kreativa skapandet.
               </p>
             </div>
           </div>

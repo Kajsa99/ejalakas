@@ -1,6 +1,6 @@
 import UpcomingCourses from "./upcoming-courses"
 import PreviousCourses from "./previous-courses"
-import Newsletter from "@/components/newletter"
+// import Newsletter from "@/components/newletter"
 
 export default function Page() {
   return (
@@ -21,7 +21,7 @@ export default function Page() {
         <UpcomingCourses />
         <PreviousCourses />
       </div>
-      <Newsletter />
+      {/* <Newsletter /> */}
     </div>
   )
 }

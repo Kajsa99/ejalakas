@@ -1,6 +1,6 @@
 import ContactForm from "./contact-form"
 import Link from "next/link"
-import Newsletter from "@/components/newletter"
+// import Newsletter from "@/components/newletter"
 
 export default function Page() {
   return (
@@ -25,7 +25,7 @@ export default function Page() {
       <div className="w-full pt-12">
         <ContactForm />
       </div>
-      <Newsletter />
+      {/* <Newsletter /> */}
     </div>
   )
 }

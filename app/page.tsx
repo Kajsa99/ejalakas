@@ -5,7 +5,7 @@ import ArtCard from "@/components/art-card"
 import ExhibitionCard from "@/components/exhibition-card"
 import CollectionCard from "@/components/collection-card"
 // import { STORAGE_BUCKET, STORAGE_IMAGE_PATHS } from "@/lib/storage-image-paths"
-import Newsletter from "@/components/newletter"
+// import Newsletter from "@/components/newletter"
 
 const imFellEnglish = IM_Fell_English({
   variable: "--font-im-fell",
@@ -64,7 +64,7 @@ export default async function HomePage() {
           <CollectionCard />
         </div>
       </div>
-      <Newsletter />
+      {/* <Newsletter /> */}
     </div>
   )
 }

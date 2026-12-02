@@ -1,12 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { Facebook, Instagram, Youtube } from "lucide-react"
+import { Instagram } from "lucide-react"
 import { usePathname } from "next/navigation"
 
 export default function Footer() {
   const pathname = usePathname()
-
+  // Hide the footer on the admin page
   if (pathname === "/admin") {
     return null
   }
@@ -19,13 +19,13 @@ export default function Footer() {
           <p className="group flex flex-row gap-2">
             <Instagram className="size-4" />{" "}
             <Link
-              href="https://www.instagram.com/bettliz/"
+              href="https://www.instagram.com/ejalakasart/"
               className="artwork-details-link pb-1 text-sm"
             >
-              @bettliz
+              @ejalakasart
             </Link>
           </p>
-          <p className="group flex flex-row gap-2">
+          {/* <p className="group flex flex-row gap-2">
             <Facebook className="size-4" />{" "}
             <Link
               href="https://www.facebook.com/ejalakas/"
@@ -42,7 +42,7 @@ export default function Footer() {
             >
               @ejalakas
             </Link>
-          </p>
+          </p> */}
         </div>
         <div className="flex w-full flex-col gap-2 md:w-1/3">
           <Link href="/contact" className="group artwork-details-link eyebrow">

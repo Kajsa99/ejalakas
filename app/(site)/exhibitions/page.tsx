@@ -1,6 +1,6 @@
 import ExhibitionsGrid from "@/app/(site)/exhibitions/exhibitions-grid"
 import UpcomingExhibitions from "@/app/(site)/exhibitions/upcoming-exhibitions"
-import Newsletter from "@/components/newletter"
+// import Newsletter from "@/components/newletter"
 
 export default function Page() {
   return (
@@ -16,7 +16,7 @@ export default function Page() {
         <UpcomingExhibitions />
         <ExhibitionsGrid />
       </div>
-      <Newsletter />
+      {/* <Newsletter /> */}
     </div>
   )
 }
