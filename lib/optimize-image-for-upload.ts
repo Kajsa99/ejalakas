@@ -1,6 +1,19 @@
 const MAX_IMAGE_EDGE = 1600
 const MAX_UPLOAD_SIZE_BYTES = 3.5 * 1024 * 1024
 const WEBP_QUALITIES = [0.82, 0.72, 0.62, 0.52]
+const OUTPUT_FORMATS = [
+  {
+    mimeType: "image/webp",
+    extension: "webp",
+    qualities: WEBP_QUALITIES,
+  },
+  { mimeType: "image/png", extension: "png", qualities: [1] },
+  {
+    mimeType: "image/jpeg",
+    extension: "jpg",
+    qualities: WEBP_QUALITIES,
+  },
+] as const
 
 export async function optimizeImageForUpload(file: File): Promise<File> {
   const isHeic =
@@ -41,28 +54,26 @@ export async function optimizeImageForUpload(file: File): Promise<File> {
 
     context.drawImage(image, 0, 0, canvas.width, canvas.height)
 
-    for (const quality of WEBP_QUALITIES) {
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/webp", quality)
-      )
-
-      if (!blob || blob.type !== "image/webp") {
-        throw new Error(
-          "Your browser could not prepare this image. Try JPEG, PNG, or WebP."
+    for (const format of OUTPUT_FORMATS) {
+      for (const quality of format.qualities) {
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, format.mimeType, quality)
         )
-      }
 
-      if (blob.size <= MAX_UPLOAD_SIZE_BYTES) {
-        const baseName = file.name.replace(/\.[^.]+$/, "") || "image"
-        return new File([blob], `${baseName}.webp`, {
-          type: "image/webp",
-          lastModified: file.lastModified,
-        })
+        if (!blob || blob.type !== format.mimeType) break
+
+        if (blob.size <= MAX_UPLOAD_SIZE_BYTES) {
+          const baseName = file.name.replace(/\.[^.]+$/, "") || "image"
+          return new File([blob], `${baseName}.${format.extension}`, {
+            type: format.mimeType,
+            lastModified: file.lastModified,
+          })
+        }
       }
     }
 
     throw new Error(
-      "This image is too large to upload. Please choose a smaller image."
+      "Your browser could not prepare this image for upload. Try a smaller JPEG, PNG, or WebP image."
     )
   } finally {
     URL.revokeObjectURL(imageUrl)

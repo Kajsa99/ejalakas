@@ -75,9 +75,20 @@ export function ContentForm({
       })
 
       const contentType = response.headers.get("content-type") ?? ""
-      const payload = contentType.includes("application/json")
-        ? ((await response.json()) as { error?: string; message?: string })
-        : null
+      let payload: { error?: string; message?: string } | null = null
+      if (contentType.includes("application/json")) {
+        try {
+          payload = (await response.json()) as {
+            error?: string
+            message?: string
+          }
+        } catch {
+          if (!response.ok) {
+            throw new Error(`Could not read server response (HTTP ${response.status})`)
+          }
+        }
+      }
+
       if (!response.ok) {
         throw new Error(
           payload?.error ?? `Could not save content (HTTP ${response.status})`
