@@ -3,7 +3,10 @@ const MAX_UPLOAD_SIZE_BYTES = 3.5 * 1024 * 1024
 const WEBP_QUALITIES = [0.82, 0.72, 0.62, 0.52]
 
 export async function optimizeImageForUpload(file: File): Promise<File> {
-  if (file.size <= MAX_UPLOAD_SIZE_BYTES) return file
+  const isHeic =
+    /^image\/hei[cf](?:-sequence)?$/i.test(file.type) ||
+    /\.(?:heic|heif)$/i.test(file.name)
+  if (!isHeic && file.size <= MAX_UPLOAD_SIZE_BYTES) return file
 
   const imageUrl = URL.createObjectURL(file)
 
