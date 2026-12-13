@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { optimizeImageForUpload } from "@/lib/optimize-image-for-upload"
 
 type FieldType =
   | "text"
@@ -59,21 +60,32 @@ export function ContentForm({
     setSuccess(null)
 
     try {
+      for (const field of fields) {
+        if (field.type !== "file") continue
+
+        const file = formData.get(field.name)
+        if (file instanceof File && file.size > 0) {
+          formData.set(field.name, await optimizeImageForUpload(file))
+        }
+      }
+
       const response = await fetch(endpoint, {
         method: "POST",
         body: formData,
       })
 
-      const payload = (await response.json()) as {
-        error?: string
-        message?: string
-      }
+      const contentType = response.headers.get("content-type") ?? ""
+      const payload = contentType.includes("application/json")
+        ? ((await response.json()) as { error?: string; message?: string })
+        : null
       if (!response.ok) {
-        throw new Error(payload.error ?? "Could not save content")
+        throw new Error(
+          payload?.error ?? `Could not save content (HTTP ${response.status})`
+        )
       }
 
       form.reset()
-      setSuccess(payload.message ?? "Saved")
+      setSuccess(payload?.message ?? "Saved")
     } catch (submitError) {
       const message =
         submitError instanceof Error

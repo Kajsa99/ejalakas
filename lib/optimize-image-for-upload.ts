@@ -1,0 +1,67 @@
+const MAX_IMAGE_EDGE = 1600
+const MAX_UPLOAD_SIZE_BYTES = 3.5 * 1024 * 1024
+const WEBP_QUALITIES = [0.82, 0.72, 0.62, 0.52]
+
+export async function optimizeImageForUpload(file: File): Promise<File> {
+  if (file.size <= MAX_UPLOAD_SIZE_BYTES) return file
+
+  const imageUrl = URL.createObjectURL(file)
+
+  try {
+    const image = new Image()
+    image.decoding = "async"
+
+    const imageLoaded = new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve()
+      image.onerror = () =>
+        reject(
+          new Error(
+            "Could not read this image on your device. Choose a JPEG, PNG, or WebP image."
+          )
+        )
+    })
+    image.src = imageUrl
+    await imageLoaded
+
+    const scale = Math.min(
+      1,
+      MAX_IMAGE_EDGE / Math.max(image.naturalWidth, image.naturalHeight)
+    )
+    const canvas = document.createElement("canvas")
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+
+    const context = canvas.getContext("2d")
+    if (!context) {
+      throw new Error("Could not prepare the selected image for upload.")
+    }
+
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+    for (const quality of WEBP_QUALITIES) {
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/webp", quality)
+      )
+
+      if (!blob || blob.type !== "image/webp") {
+        throw new Error(
+          "Your browser could not prepare this image. Try JPEG, PNG, or WebP."
+        )
+      }
+
+      if (blob.size <= MAX_UPLOAD_SIZE_BYTES) {
+        const baseName = file.name.replace(/\.[^.]+$/, "") || "image"
+        return new File([blob], `${baseName}.webp`, {
+          type: "image/webp",
+          lastModified: file.lastModified,
+        })
+      }
+    }
+
+    throw new Error(
+      "This image is too large to upload. Please choose a smaller image."
+    )
+  } finally {
+    URL.revokeObjectURL(imageUrl)
+  }
+}
